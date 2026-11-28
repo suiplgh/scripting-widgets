@@ -1,0 +1,17 @@
+{
+  "name": "提醒事项测试",
+  "version": "1.0.0",
+  "description": "第一次测试：桌面小组件只显示「提醒事项」四个字",
+  "icon": "checklist",
+  "color": "rgba(52, 199, 89, 1)",
+  "entry": "index.tsx",
+  "runInApp": false,
+  "localizedNames": {
+    "zh": "提醒事项测试",
+    "en": "Reminder Test"
+  },
+  "localizedDescriptions": {
+    "zh": "第一次测试：桌面小组件只显示「提醒事项」四个字",
+    "en": "First test: a home screen widget showing Reminder only"
+  }
+}
