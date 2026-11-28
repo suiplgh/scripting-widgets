@@ -22,42 +22,46 @@ const DEFAULT: Required<ReminderConfig> = {
 const REMOTE_URL =
   "https://gist.githubusercontent.com/suiplgh/96bbc2e049cd6b2b31bf1f6bc3d2f43c/raw/scripting-reminder.json"
 
-let config: ReminderConfig = {}
+async function main() {
+  let config: ReminderConfig = {}
 
-try {
-  const response = await fetch(REMOTE_URL, { timeout: 2 })
-  if (response.ok) {
-    config = (await response.json()) as ReminderConfig
+  try {
+    const response = await fetch(REMOTE_URL, { timeout: 2 })
+    if (response.ok) {
+      config = (await response.json()) as ReminderConfig
+    }
+  } catch {
+    // 断网或超时：用本地默认值，不白屏
   }
-} catch {
-  // 断网或超时：用本地默认值，不白屏
+
+  const text = config.text || DEFAULT.text
+  const font = config.font || DEFAULT.font
+  const color = config.color || DEFAULT.color
+  const withShadow = config.shadow !== false
+
+  function ReminderWidgetView() {
+    return (
+      <VStack>
+        <Text
+          font={font}
+          foregroundColor={color}
+          shadow={
+            withShadow
+              ? { color: "black", radius: 3, x: 0, y: 1 }
+              : undefined
+          }
+        >
+          {text}
+        </Text>
+      </VStack>
+    )
+  }
+
+  // Widget.present 之后上下文立即销毁，所以放在最后
+  Widget.present(<ReminderWidgetView />, {
+    policy: "after",
+    date: new Date(Date.now() + 1000 * 60 * 15),
+  })
 }
 
-const text = config.text || DEFAULT.text
-const font = config.font || DEFAULT.font
-const color = config.color || DEFAULT.color
-const withShadow = config.shadow !== false
-
-function ReminderWidgetView() {
-  return (
-    <VStack>
-      <Text
-        font={font}
-        foregroundColor={color}
-        shadow={
-          withShadow
-            ? { color: "black", radius: 3, x: 0, y: 1 }
-            : undefined
-        }
-      >
-        {text}
-      </Text>
-    </VStack>
-  )
-}
-
-// 每 15 分钟让 WidgetKit 请求一次新时间线（刷新后读云端新值）
-Widget.present(<ReminderWidgetView />, {
-  policy: "after",
-  date: new Date(Date.now() + 1000 * 60 * 15),
-})
+void main()
